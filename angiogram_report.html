@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Angiogram Report Builder</title>
+  <style>
+    :root {
+      --bg: #f5f2ed;
+      --panel: #fffaf2;
+      --ink: #1f1f1f;
+      --accent: #1f6f8b;
+      --accent-2: #e07a5f;
+      --grid: #e5dccf;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Georgia", "Times New Roman", serif;
+      background: radial-gradient(circle at top, #fffdf7 0%, var(--bg) 60%);
+      color: var(--ink);
+    }
+    .wrap {
+      max-width: 1200px;
+      margin: 24px auto;
+      padding: 16px;
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      gap: 18px;
+    }
+    .panel {
+      background: var(--panel);
+      border: 2px solid var(--grid);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+    }
+    h1 { margin: 0 0 8px 0; font-size: 22px; letter-spacing: 0.5px; }
+    h2 { margin: 16px 0 8px 0; font-size: 16px; letter-spacing: 0.3px; }
+    label { font-size: 13px; color: #4a433c; display: block; margin-bottom: 4px; }
+    input, textarea, select {
+      width: 100%;
+      padding: 8px 10px;
+      border: 2px solid var(--grid);
+      border-radius: 10px;
+      background: #fff;
+      font-family: "Courier New", monospace;
+      font-size: 14px;
+    }
+    textarea { min-height: 70px; resize: vertical; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+    .actions { display: flex; gap: 8px; margin-top: 12px; }
+    button {
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 2px solid var(--grid);
+      background: #fff;
+      font-size: 14px;
+      cursor: pointer;
+      transition: transform 0.05s ease, background 0.2s ease;
+    }
+    button:hover { background: #f6efe6; }
+    button:active { transform: translateY(1px); }
+    .accent { background: var(--accent); color: white; border-color: var(--accent); }
+    .accent-2 { background: var(--accent-2); color: white; border-color: var(--accent-2); }
+    pre {
+      white-space: pre-wrap;
+      word-wrap: break-word;
+      background: #fff;
+      border: 2px solid var(--grid);
+      border-radius: 12px;
+      padding: 12px;
+      font-family: "Courier New", monospace;
+      font-size: 13px;
+      min-height: 420px;
+    }
+    .hint { font-size: 12px; color: #5a5147; margin-top: 6px; }
+    @media (max-width: 980px) {
+      .wrap { grid-template-columns: 1fr; }
+      pre { min-height: 300px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="panel">
+      <h1>Angiogram Report Inputs</h1>
+
+      <h2>Patient</h2>
+      <div class="grid-2">
+        <div>
+          <label for="patientName">Patient name</label>
+          <input id="patientName" type="text" placeholder="e.g. Jane Smith" />
+        </div>
+        <div>
+          <label for="generatedDate">Generated (UTC)</label>
+          <input id="generatedDate" type="text" />
+        </div>
+      </div>
+
+      <h2>Angio</h2>
+      <div class="grid-2">
+        <div>
+          <label for="arterialAccess">Arterial access</label>
+          <input id="arterialAccess" type="text" placeholder="e.g. Right radial" />
+        </div>
+        <div>
+          <label for="leftCatheter">Left catheter</label>
+          <input id="leftCatheter" type="text" placeholder="e.g. JL 3.5" />
+        </div>
+      </div>
+      <div class="grid-2" style="margin-top:8px;">
+        <div>
+          <label for="rightCatheter">Right catheter</label>
+          <input id="rightCatheter" type="text" placeholder="e.g. JR 4" />
+        </div>
+        <div>
+          <label for="lms">LMS</label>
+          <input id="lms" type="text" placeholder="e.g. Normal" />
+        </div>
+      </div>
+      <div class="grid-3" style="margin-top:8px;">
+        <div>
+          <label for="lad">LAD</label>
+          <input id="lad" type="text" placeholder="e.g. Mild disease" />
+        </div>
+        <div>
+          <label for="lcx">LCx</label>
+          <input id="lcx" type="text" placeholder="e.g. Severe disease" />
+        </div>
+        <div>
+          <label for="rca">RCA</label>
+          <input id="rca" type="text" placeholder="e.g. Normal" />
+        </div>
+      </div>
+
+      <h2>PCI</h2>
+      <div class="grid-2">
+        <div>
+          <label for="proceeded">Proceeded to PCI?</label>
+          <select id="proceeded">
+            <option value="no">No</option>
+            <option value="yes">Yes</option>
+          </select>
+        </div>
+        <div>
+          <label for="pciCatheter">PCI catheter</label>
+          <input id="pciCatheter" type="text" placeholder="e.g. EBU 3.5" />
+        </div>
+      </div>
+      <div class="grid-2" style="margin-top:8px;">
+        <div>
+          <label for="lesion">Lesion</label>
+          <input id="lesion" type="text" placeholder="e.g. Mid LAD" />
+        </div>
+        <div>
+          <label for="predilation">Predilation</label>
+          <input id="predilation" type="text" placeholder="e.g. 2.0 x 12 balloon" />
+        </div>
+      </div>
+      <div class="grid-2" style="margin-top:8px;">
+        <div>
+          <label for="stent">Stent</label>
+          <input id="stent" type="text" placeholder="e.g. 3.0 x 24 DES" />
+        </div>
+        <div>
+          <label for="postdilation">Postdilation</label>
+          <input id="postdilation" type="text" placeholder="e.g. 3.5 x 12 NC" />
+        </div>
+      </div>
+
+      <h2>Management</h2>
+      <div class="grid-2">
+        <div>
+          <label for="management">Plan</label>
+          <select id="management">
+            <option value="Angio">Angio</option>
+            <option value="PCI">PCI</option>
+          </select>
+        </div>
+        <div>
+          <label for="background">Background (optional)</label>
+          <input id="background" type="text" placeholder="e.g. NSTEMI, HTN" />
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="accent" id="buildBtn">Build report</button>
+        <button id="clearBtn">Clear</button>
+        <button class="accent-2" id="copyBtn">Copy report</button>
+      </div>
+      <div class="hint">Report updates automatically when you change inputs or click “Build report”.</div>
+    </div>
+
+    <div class="panel">
+      <h1>Generated Report</h1>
+      <pre id="report"></pre>
+    </div>
+  </div>
+
+  <script>
+    const reportEl = document.getElementById("report");
+    const nowUTC = () => new Date().toISOString() + " UTC";
+
+    const ANGIO_TEMPLATE = (d) => (
+      "Consent gained\n" +
+      "Safety checks made\n" +
+      "Aseptic technique followed\n" +
+      "Local anaesthetic lidocaine 1% to right radial\n" +
+      `${d.arterialAccess}\n` +
+      "Access successful\n" +
+      "6 French sheath allocated\n\n" +
+      `${d.leftCatheter} catheter introduced and engaged the Left main stem, images obtained,\n\n` +
+      `${d.rightCatheter} catheter introduced, engaged the Right coronary artery. images obtained\n\n` +
+      "No complications\n\n" +
+      "OUTCOME:\n" +
+      `LMS:   ${d.lms}\n` +
+      `LAD: ${d.lad}\n` +
+      `LCx: ${d.lcx}\n` +
+      `RCA: ${d.rca}\n`
+    );
+
+    const PCI_YES = (d) => (
+      "Proceeded to PCI: Yes\n\n" +
+      `Lesion: ${d.lesion}\n` +
+      `Predilation: ${d.predilation}\n` +
+      `Stent: ${d.stent}\n` +
+      `Postdilation: ${d.postdilation}\n\n` +
+      `${d.pciCatheter} engaged, Sion blue wire inserted into ${d.lesion}, ` +
+      `predilation with ${d.predilation} balloon. ` +
+      `This is followed by stenting using ${d.stent}. ` +
+      `Post dilation performed with ${d.postdilation}. \n` +
+      "There were no complications. Excellent outcome with TIMI 3 flow.\n"
+    );
+
+    const PCI_NO = () => "Proceeded to PCI: No\n";
+
+    const ANGIO_PLAN = (
+      "Management: Angio\n\n" +
+      "1. Atorvastatin 80mg ON. Further management as necessary\n" +
+      "2. Aim LDL < 1.4mmol/L\n" +
+      "3. BP target < 130/85mmHg\n" +
+      "4. Aspirin 75mg OD.\n" +
+      "5. Home today\n" +
+      "6. GTN spray as needed.\n"
+    );
+
+    const PCI_PLAN = (
+      "Management: PCI\n\n" +
+      "Dual antiplatelet therapy for 12 months\n" +
+      "Life-time aspirin 75mg\n" +
+      "Atorvastatin 80mg ON, further Rx as necessary\n" +
+      "Aim LDL < 1.4\n" +
+      "BP target < 130/85mmHg\n" +
+      "GTN spray as needed.\n"
+    );
+
+    function gather() {
+      return {
+        patientName: document.getElementById("patientName").value.trim(),
+        generatedDate: document.getElementById("generatedDate").value.trim(),
+        background: document.getElementById("background").value.trim(),
+        arterialAccess: document.getElementById("arterialAccess").value.trim(),
+        leftCatheter: document.getElementById("leftCatheter").value.trim(),
+        rightCatheter: document.getElementById("rightCatheter").value.trim(),
+        lms: document.getElementById("lms").value.trim(),
+        lad: document.getElementById("lad").value.trim(),
+        lcx: document.getElementById("lcx").value.trim(),
+        rca: document.getElementById("rca").value.trim(),
+        proceeded: document.getElementById("proceeded").value,
+        lesion: document.getElementById("lesion").value.trim(),
+        predilation: document.getElementById("predilation").value.trim(),
+        stent: document.getElementById("stent").value.trim(),
+        postdilation: document.getElementById("postdilation").value.trim(),
+        pciCatheter: document.getElementById("pciCatheter").value.trim(),
+        management: document.getElementById("management").value,
+      };
+    }
+
+    function buildReport() {
+      const d = gather();
+      const header = (
+        `Patient: ${d.patientName || ""}\n` +
+        `Background: ${d.background || ""}\n` +
+        `Generated: ${d.generatedDate || nowUTC()}\n\n`
+      );
+
+      const angio = ANGIO_TEMPLATE(d);
+      const pci = d.proceeded === "yes" ? PCI_YES(d) : PCI_NO();
+      const mx = d.management === "PCI" ? PCI_PLAN : ANGIO_PLAN;
+
+      const full = [
+        header,
+        angio,
+        "\n--- PCI SECTION ---\n",
+        pci,
+        "\n--- MANAGEMENT PLAN ---\n",
+        mx,
+      ].join("");
+
+      reportEl.textContent = full;
+    }
+
+    function clearAll() {
+      document.querySelectorAll("input, textarea").forEach((el) => (el.value = ""));
+      document.getElementById("proceeded").value = "no";
+      document.getElementById("management").value = "Angio";
+      document.getElementById("generatedDate").value = nowUTC();
+      buildReport();
+    }
+
+    document.getElementById("buildBtn").addEventListener("click", buildReport);
+    document.getElementById("clearBtn").addEventListener("click", clearAll);
+    document.getElementById("copyBtn").addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(reportEl.textContent);
+      } catch (e) {
+        alert("Copy failed. Please select and copy manually.");
+      }
+    });
+
+    document.querySelectorAll("input, textarea, select").forEach((el) => {
+      el.addEventListener("input", buildReport);
+      el.addEventListener("change", buildReport);
+    });
+
+    document.getElementById("generatedDate").value = nowUTC();
+    buildReport();
+  </script>
+</body>
+</html>

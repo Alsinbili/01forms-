@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Calculator + Graph</title>
+  <style>
+    :root {
+      --bg: #f7f4ef;
+      --panel: #fffaf2;
+      --ink: #1f1f1f;
+      --accent: #1f6f8b;
+      --accent-2: #e07a5f;
+      --grid: #d9cfc0;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Georgia", "Times New Roman", serif;
+      background: radial-gradient(circle at top, #fffdf7 0%, var(--bg) 60%);
+      color: var(--ink);
+    }
+    .wrap {
+      max-width: 1100px;
+      margin: 32px auto;
+      padding: 16px;
+      display: grid;
+      grid-template-columns: 1fr 1.2fr;
+      gap: 18px;
+    }
+    .panel {
+      background: var(--panel);
+      border: 2px solid #e5dccf;
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+    }
+    h1 {
+      margin: 0 0 8px 0;
+      font-size: 22px;
+      letter-spacing: 0.5px;
+    }
+    .display {
+      width: 100%;
+      font-size: 22px;
+      padding: 12px;
+      border: 2px solid #e5dccf;
+      border-radius: 10px;
+      background: #fff;
+      font-family: "Courier New", monospace;
+    }
+    .keys {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+    button {
+      padding: 12px 10px;
+      border-radius: 10px;
+      border: 2px solid #e5dccf;
+      background: #fff;
+      font-size: 16px;
+      cursor: pointer;
+      transition: transform 0.05s ease, background 0.2s ease;
+    }
+    button:hover { background: #f6efe6; }
+    button:active { transform: translateY(1px); }
+    .accent { background: var(--accent); color: white; border-color: var(--accent); }
+    .accent-2 { background: var(--accent-2); color: white; border-color: var(--accent-2); }
+    .wide { grid-column: span 2; }
+    .graph-controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .graph-controls input {
+      width: 100%;
+      padding: 8px;
+      border: 2px solid #e5dccf;
+      border-radius: 8px;
+      font-family: "Courier New", monospace;
+    }
+    canvas {
+      width: 100%;
+      height: 420px;
+      border: 2px solid #e5dccf;
+      border-radius: 12px;
+      background: #fff;
+      margin-top: 12px;
+    }
+    .hint {
+      font-size: 12px;
+      color: #5a5147;
+      margin-top: 6px;
+    }
+    @media (max-width: 900px) {
+      .wrap { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="panel">
+      <h1>Classic Calculator</h1>
+      <input id="display" class="display" type="text" placeholder="0" />
+      <div class="keys">
+        <button data-key="7">7</button>
+        <button data-key="8">8</button>
+        <button data-key="9">9</button>
+        <button class="accent-2" data-action="clear">C</button>
+
+        <button data-key="4">4</button>
+        <button data-key="5">5</button>
+        <button data-key="6">6</button>
+        <button data-key="/">/</button>
+
+        <button data-key="1">1</button>
+        <button data-key="2">2</button>
+        <button data-key="3">3</button>
+        <button data-key="*">*</button>
+
+        <button data-key="0">0</button>
+        <button data-key=".">.</button>
+        <button data-key="-">-</button>
+        <button data-key="+">+</button>
+
+        <button data-key="(">(</button>
+        <button data-key=")">)</button>
+        <button data-key="^">^</button>
+        <button class="accent" data-action="eval">=</button>
+
+        <button class="wide" data-key="pi">pi</button>
+        <button class="wide" data-key="e">e</button>
+
+        <button data-key="sin(">sin</button>
+        <button data-key="cos(">cos</button>
+        <button data-key="tan(">tan</button>
+        <button data-key="sqrt(">sqrt</button>
+
+        <button data-key="abs(">abs</button>
+        <button data-key="ln(">ln</button>
+        <button data-key="log(">log</button>
+        <button data-action="back">⌫</button>
+      </div>
+      <div class="hint">Tip: use * for multiplication and ^ for powers.</div>
+    </div>
+
+    <div class="panel">
+      <h1>Graph y = f(x)</h1>
+      <input id="graphExpr" class="display" type="text" placeholder="e.g. sin(x) + x^2/5" />
+      <div class="graph-controls">
+        <input id="xmin" type="text" placeholder="x min (default -10)" />
+        <input id="xmax" type="text" placeholder="x max (default 10)" />
+      </div>
+      <div class="graph-controls">
+        <input id="ymin" type="text" placeholder="y min (auto if blank)" />
+        <input id="ymax" type="text" placeholder="y max (auto if blank)" />
+      </div>
+      <div class="graph-controls">
+        <button class="accent" id="plotBtn">Graph</button>
+        <button id="resetBtn">Reset View</button>
+      </div>
+      <canvas id="canvas" width="900" height="420"></canvas>
+      <div class="hint">Functions: sin, cos, tan, sqrt, abs, ln, log. Constants: pi, e.</div>
+    </div>
+  </div>
+
+  <script>
+    const display = document.getElementById("display");
+
+    function normalizeExpr(expr) {
+      let s = expr.trim();
+      s = s.replace(/\^/g, "**");
+      s = s.replace(/\bpi\b/gi, "Math.PI");
+      s = s.replace(/\be\b/g, "Math.E");
+
+      s = s.replace(/\bln\(/g, "Math.log(");
+      s = s.replace(/\blog\(/g, "Math.log10(");
+      s = s.replace(/\bsin\(/g, "Math.sin(");
+      s = s.replace(/\bcos\(/g, "Math.cos(");
+      s = s.replace(/\btan\(/g, "Math.tan(");
+      s = s.replace(/\bsqrt\(/g, "Math.sqrt(");
+      s = s.replace(/\babs\(/g, "Math.abs(");
+      return s;
+    }
+
+    function safeEval(expr) {
+      const js = normalizeExpr(expr);
+      return Function(`"use strict"; return (${js});`)();
+    }
+
+    document.querySelectorAll("[data-key]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        display.value += btn.dataset.key;
+        display.focus();
+      });
+    });
+
+    document.querySelectorAll("[data-action]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const action = btn.dataset.action;
+        if (action === "clear") display.value = "";
+        if (action === "back") display.value = display.value.slice(0, -1);
+        if (action === "eval") {
+          try {
+            const result = safeEval(display.value);
+            display.value = String(result);
+          } catch (e) {
+            display.value = "Error";
+          }
+        }
+        display.focus();
+      });
+    });
+
+    // Graphing
+    const canvas = document.getElementById("canvas");
+    const ctx = canvas.getContext("2d");
+
+    function toNumber(val, fallback) {
+      const n = Number(val);
+      return Number.isFinite(n) ? n : fallback;
+    }
+
+    function drawAxes(xmin, xmax, ymin, ymax) {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.strokeStyle = "#d9cfc0";
+      ctx.lineWidth = 1;
+
+      const w = canvas.width, h = canvas.height;
+      const x0 = (-xmin) / (xmax - xmin) * w;
+      const y0 = h - ((-ymin) / (ymax - ymin) * h);
+
+      ctx.beginPath();
+      ctx.moveTo(0, y0);
+      ctx.lineTo(w, y0);
+      ctx.moveTo(x0, 0);
+      ctx.lineTo(x0, h);
+      ctx.stroke();
+    }
+
+    function plot(expr, xmin, xmax, ymin, ymax) {
+      const js = normalizeExpr(expr);
+      const fn = Function("x", `"use strict"; return (${js});`);
+
+      const w = canvas.width, h = canvas.height;
+
+      // Auto y-range if not provided
+      if (ymin === null || ymax === null) {
+        let minY = Infinity, maxY = -Infinity;
+        for (let i = 0; i <= w; i += 4) {
+          const x = xmin + (i / w) * (xmax - xmin);
+          let y;
+          try { y = fn(x); } catch { continue; }
+          if (!Number.isFinite(y)) continue;
+          minY = Math.min(minY, y);
+          maxY = Math.max(maxY, y);
+        }
+        if (!Number.isFinite(minY) || !Number.isFinite(maxY) || minY === maxY) {
+          minY = -10; maxY = 10;
+        }
+        ymin = minY; ymax = maxY;
+      }
+
+      drawAxes(xmin, xmax, ymin, ymax);
+
+      ctx.strokeStyle = "#1f6f8b";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      let started = false;
+
+      for (let i = 0; i <= w; i++) {
+        const x = xmin + (i / w) * (xmax - xmin);
+        let y;
+        try { y = fn(x); } catch { started = false; continue; }
+        if (!Number.isFinite(y)) { started = false; continue; }
+        const px = i;
+        const py = h - ((y - ymin) / (ymax - ymin) * h);
+        if (!started) {
+          ctx.moveTo(px, py);
+          started = true;
+        } else {
+          ctx.lineTo(px, py);
+        }
+      }
+      ctx.stroke();
+    }
+
+    document.getElementById("plotBtn").addEventListener("click", () => {
+      const expr = document.getElementById("graphExpr").value.trim();
+      if (!expr) return;
+
+      const xmin = toNumber(document.getElementById("xmin").value, -10);
+      const xmax = toNumber(document.getElementById("xmax").value, 10);
+
+      const yMinInput = document.getElementById("ymin").value.trim();
+      const yMaxInput = document.getElementById("ymax").value.trim();
+      const ymin = yMinInput ? toNumber(yMinInput, null) : null;
+      const ymax = yMaxInput ? toNumber(yMaxInput, null) : null;
+
+      plot(expr, xmin, xmax, ymin, ymax);
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      document.getElementById("xmin").value = "";
+      document.getElementById("xmax").value = "";
+      document.getElementById("ymin").value = "";
+      document.getElementById("ymax").value = "";
+    });
+  </script>
+</body>
+</html>
